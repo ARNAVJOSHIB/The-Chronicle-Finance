@@ -9,14 +9,14 @@ const formatCurrency = (n: number) => {
   return `$${n.toFixed(0)}`;
 };
 
-export default function ProbabilityDistribution({ results }: { results: any }) {
-  const { terminalValues, mean, stdDev, minV, maxV } = useMemo(() => {
-    if (!results || !results.paths) return { terminalValues: [], mean: 0, stdDev: 0, minV: 0, maxV: 0 };
+export default function ProbabilityDistribution({ results }: { results: { paths?: number[][]; mean_value?: number } }) {
+  const { terminalValues, mean, stdDev } = useMemo(() => {
+    if (!results || !results.paths) return { terminalValues: [], mean: 0, stdDev: 0 };
 
     const paths = results.paths as number[][];
     const vals = paths.map(p => p[p.length - 1]).filter(v => isFinite(v));
 
-    if (vals.length === 0) return { terminalValues: [], mean: 0, stdDev: 0, minV: 0, maxV: 0 };
+    if (vals.length === 0) return { terminalValues: [], mean: 0, stdDev: 0 };
 
     let sum = 0;
     let min = Infinity;
@@ -35,7 +35,7 @@ export default function ProbabilityDistribution({ results }: { results: any }) {
     }
     const sd = Math.sqrt(varianceSum / vals.length);
 
-    return { terminalValues: vals, mean: m, stdDev: sd, minV: min, maxV: max };
+    return { terminalValues: vals, mean: m, stdDev: sd };
   }, [results]);
 
   if (terminalValues.length === 0) return null;

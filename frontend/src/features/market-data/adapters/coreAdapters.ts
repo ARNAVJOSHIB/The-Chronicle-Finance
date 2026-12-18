@@ -58,11 +58,11 @@ export interface IDataAdapter {
 // Utility Functions
 // ============================================================================
 
-function createDatasetId(provider: string, symbol: string, version: string): string {
+function _createDatasetId(provider: string, symbol: string, version: string): string {
   return `${provider}_${symbol}_v${version}`;
 }
 
-function calculateDataHash(data: FinancialDataPoint[]): string {
+function _calculateDataHash(data: FinancialDataPoint[]): string {
   // Simple hash for demonstration - in production use proper SHA-256
   const content = JSON.stringify(data, null, 0);
   let hash = 0;
@@ -74,7 +74,7 @@ function calculateDataHash(data: FinancialDataPoint[]): string {
   return `hash_${Math.abs(hash).toString(16)}`;
 }
 
-function generateVersionNumber(): string {
+function _generateVersionNumber(): string {
   return `v${new Date().toISOString().split('T')[0]}`;
 }
 
@@ -259,7 +259,7 @@ export class YahooFinanceAdapter implements IDataAdapter {
     const quoteType = quoteSummary['quoteType'] || {};
 
     return {
-      id: createDatasetId(this.provider, symbol, generateVersionNumber()),
+      id: _createDatasetId(this.provider, symbol, _generateVersionNumber()),
       name: quoteType['longName'] || symbol,
       description: `Equity data for ${symbol}`,
       provider: this.provider,
@@ -273,7 +273,7 @@ export class YahooFinanceAdapter implements IDataAdapter {
       is_adjusted: false,
       has_dividends: true,
       has_splits: true,
-      version: generateVersionNumber(),
+      version: _generateVersionNumber(),
       provider_retrieval_timestamp: new Date().toISOString(),
     };
   }
@@ -282,7 +282,7 @@ export class YahooFinanceAdapter implements IDataAdapter {
     return {
       version_id: crypto.randomUUID(),
       dataset_id: '',
-      version_number: generateVersionNumber(),
+      version_number: _generateVersionNumber(),
       created_at: new Date().toISOString(),
       data_hash: '',
       record_count: 0,
@@ -399,7 +399,7 @@ export class AlphaVantageAdapter implements IDataAdapter {
 
   async getMetadata(symbol: string): Promise<DatasetMetadata> {
     return {
-      id: createDatasetId(this.provider, symbol, generateVersionNumber()),
+      id: _createDatasetId(this.provider, symbol, _generateVersionNumber()),
       name: symbol,
       description: `Equity data for ${symbol}`,
       provider: this.provider,
@@ -413,7 +413,7 @@ export class AlphaVantageAdapter implements IDataAdapter {
       is_adjusted: false,
       has_dividends: true,
       has_splits: true,
-      version: generateVersionNumber(),
+      version: _generateVersionNumber(),
       provider_retrieval_timestamp: new Date().toISOString(),
     };
   }
@@ -422,7 +422,7 @@ export class AlphaVantageAdapter implements IDataAdapter {
     return {
       version_id: crypto.randomUUID(),
       dataset_id: '',
-      version_number: generateVersionNumber(),
+      version_number: _generateVersionNumber(),
       created_at: new Date().toISOString(),
       data_hash: '',
       record_count: 0,
@@ -561,7 +561,7 @@ export class FederalReserveAdapter implements IDataAdapter {
     if (!response.ok) {
       // Return default metadata if API fails
       return {
-        id: createDatasetId(this.provider, fredId, generateVersionNumber()),
+        id: _createDatasetId(this.provider, fredId, _generateVersionNumber()),
         name: fredId,
         description: `FRED series ${fredId}`,
         provider: this.provider,
@@ -575,7 +575,7 @@ export class FederalReserveAdapter implements IDataAdapter {
         is_adjusted: false,
         has_dividends: false,
         has_splits: false,
-        version: generateVersionNumber(),
+        version: _generateVersionNumber(),
         provider_retrieval_timestamp: new Date().toISOString(),
       };
     }
@@ -586,7 +586,7 @@ export class FederalReserveAdapter implements IDataAdapter {
 
     if (!series) {
       return {
-        id: createDatasetId(this.provider, fredId, generateVersionNumber()),
+        id: _createDatasetId(this.provider, fredId, _generateVersionNumber()),
         name: fredId,
         description: `FRED series ${fredId}`,
         provider: this.provider,
@@ -600,13 +600,13 @@ export class FederalReserveAdapter implements IDataAdapter {
         is_adjusted: false,
         has_dividends: false,
         has_splits: false,
-        version: generateVersionNumber(),
+        version: _generateVersionNumber(),
         provider_retrieval_timestamp: new Date().toISOString(),
       };
     }
 
     return {
-      id: createDatasetId(this.provider, fredId, generateVersionNumber()),
+      id: _createDatasetId(this.provider, fredId, _generateVersionNumber()),
       name: (series as Record<string, string>)['title'] || fredId,
       description: `Interest rate / economic data from FRED: ${(series as Record<string, string>)['description'] || ''}`,
       provider: this.provider,
@@ -620,7 +620,7 @@ export class FederalReserveAdapter implements IDataAdapter {
       is_adjusted: false,
       has_dividends: false,
       has_splits: false,
-      version: generateVersionNumber(),
+      version: _generateVersionNumber(),
       provider_retrieval_timestamp: new Date().toISOString(),
     };
   }
@@ -643,7 +643,7 @@ export class FederalReserveAdapter implements IDataAdapter {
     return {
       version_id: crypto.randomUUID(),
       dataset_id: '',
-      version_number: generateVersionNumber(),
+      version_number: _generateVersionNumber(),
       created_at: new Date().toISOString(),
       data_hash: '',
       record_count: 0,
@@ -802,7 +802,7 @@ export class BureauOfLaborStatisticsAdapter implements IDataAdapter {
     };
 
     return {
-      id: createDatasetId(this.provider, seriesId, generateVersionNumber()),
+      id: _createDatasetId(this.provider, seriesId, _generateVersionNumber()),
       name: seriesNames[seriesId] || seriesId,
       description: `BLS inflation data series ${seriesId}`,
       provider: this.provider,
@@ -816,7 +816,7 @@ export class BureauOfLaborStatisticsAdapter implements IDataAdapter {
       is_adjusted: false,
       has_dividends: false,
       has_splits: false,
-      version: generateVersionNumber(),
+      version: _generateVersionNumber(),
       provider_retrieval_timestamp: new Date().toISOString(),
     };
   }
@@ -825,7 +825,7 @@ export class BureauOfLaborStatisticsAdapter implements IDataAdapter {
     return {
       version_id: crypto.randomUUID(),
       dataset_id: '',
-      version_number: generateVersionNumber(),
+      version_number: _generateVersionNumber(),
       created_at: new Date().toISOString(),
       data_hash: '',
       record_count: 0,

@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useAuth } from '@/app/context/AuthContext';
-import Monogram from '@/app/components/Monogram';
 
 export default function Home() {
   const { user } = useAuth();

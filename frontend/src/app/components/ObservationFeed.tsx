@@ -12,11 +12,16 @@ function journalTime(seconds: number): string {
   return `${hh}:${mm}`;
 }
 
-export default function ObservationFeed({ results, selectedModel }: { results: any, selectedModel: string }) {
-  const observations = useMemo(() => {
+interface ObservationItem {
+  text: string;
+  offset: number;
+}
+
+export default function ObservationFeed({ results, selectedModel }: { results: { paths?: number[][]; mean_path?: number[]; assets?: string[] }, selectedModel: string }) {
+  const observations = useMemo((): ObservationItem[] => {
     if (!results) return [];
 
-    const obs: { text: string; offset: number }[] = [];
+    const obs: ObservationItem[] = [];
 
     if (selectedModel === 'geometric-brownian-motion' || selectedModel === 'monte-carlo') {
       const paths = results.paths as number[][];
@@ -41,7 +46,8 @@ export default function ObservationFeed({ results, selectedModel }: { results: a
           obs.push({ text: "Moderate dispersion observed in path generation. Terminal values exhibit standard log-normal characteristics.", offset: 12 });
         }
 
-        const downsideRisk = terminalValues.filter(v => v < (results.mean_path ? results.mean_path[0] : (paths[0][0] || mean))).length / terminalValues.length;
+        const baseline = results.mean_path ? results.mean_path[0] : (paths[0][0] || mean);
+        const downsideRisk = terminalValues.filter(v => v < baseline).length / terminalValues.length;
         if (downsideRisk > 0.4) {
           obs.push({ text: `Substantial downside risk: ${(downsideRisk * 100).toFixed(1)}% of simulated scenarios resulted in capital degradation relative to baseline.`, offset: 47 });
         } else {

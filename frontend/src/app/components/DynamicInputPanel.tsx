@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { simulationStore } from '@/features/simulation/persistence/simulationStore';
 import { runModel } from '@/features/simulation/engine';
-import type { CompoundInterestData, DCFData, MonteCarloData, GBMData } from '@/features/simulation/types';
+import type { CompoundInterestData, DCFData, MonteCarloData, GBMData, SavedSimulation } from '@/features/simulation/types';
 import { useSimulation } from '../context/SimulationContext';
 
 function DynamicInputContent() {
@@ -70,7 +70,7 @@ function DynamicInputContent() {
     if (simId && !hasLoadedRef.current) {
       hasLoadedRef.current = true;
       setIsLoading(true);
-      simulationStore.getSimulation(Number(simId)).then((sim: any) => {
+      simulationStore.getSimulation(Number(simId)).then((sim: SavedSimulation) => {
         const p = sim.parameters;
         if (sim.model_type === 'compound-interest') {
           if (p.principal) setPrincipal(String(p.principal));
@@ -117,11 +117,16 @@ function DynamicInputContent() {
           if (p.initialVol) setVolInitial(String(p.initialVol));
         }
 
-        let th = 5;
-        if (p.years) th = p.years;
-        else if (p.timeHorizonYears) th = p.timeHorizonYears;
-        else if (p.timeHorizonDays) th = p.timeHorizonDays / 252;
-        else if (p.timeSteps) th = p.timeSteps / 252;
+        let th: number = 5;
+        const periods = p.years ?? p.timeHorizonYears ?? p.timeHorizonDays ?? p.timeSteps;
+        if (periods !== undefined) {
+          th = typeof periods === 'object' && periods !== null 
+            ? 5 
+            : (periods as unknown as number);
+          if (p.timeHorizonDays || p.timeSteps) {
+            th = th / 252;
+          }
+        }
         setTimeHorizon(th);
         
         setResults({ ...sim.results, modelType: sim.model_type, id: sim.id });
@@ -257,9 +262,9 @@ function DynamicInputContent() {
           throw new Error('Please select a simulation model.');
       }
       setHasRun(true);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Simulation error:', err);
-      setError(err.message || 'Failed to connect to the backend.');
+      setError(err instanceof Error ? err.message : 'Failed to connect to the backend.');
     } finally {
       setIsLoading(false);
     }

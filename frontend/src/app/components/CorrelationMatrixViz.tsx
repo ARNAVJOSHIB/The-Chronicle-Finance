@@ -1,8 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import type { CorrelationResult } from '@/features/simulation/types';
 
-export default function CorrelationMatrixViz({ results }: { results: any }) {
+export default function CorrelationMatrixViz({ results }: { results: CorrelationResult }) {
   if (!results || !results.correlation_matrix) return null;
 
   const matrix = results.correlation_matrix as number[][];

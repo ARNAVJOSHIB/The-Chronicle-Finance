@@ -1,8 +1,5 @@
 'use client'
 
-import { useAuth } from '@/app/context/AuthContext';
-import Link from 'next/link';
-
 export default function AboutPage() {
   return (
     <div className="pb-24 px-6 max-w-5xl mx-auto">

@@ -1,8 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import type { PortfolioOptResult } from '@/features/simulation/types';
 
-export default function PortfolioOptimizationViz({ results }: { results: any }) {
+export default function PortfolioOptimizationViz({ results }: { results: PortfolioOptResult }) {
   if (!results) return null;
 
   const w = 800;
