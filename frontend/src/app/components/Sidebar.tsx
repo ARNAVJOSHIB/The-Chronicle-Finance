@@ -13,6 +13,7 @@ interface Chapter {
   numeral: string;
   title: string;
   items: NavItem[];
+  disabled?: boolean;
 }
 
 const chapters: Chapter[] = [
@@ -45,10 +46,8 @@ const chapters: Chapter[] = [
   {
     numeral: 'IV',
     title: 'Research',
-    items: [
-      { label: 'Research Notes', path: '/research-notes' },
-      { label: 'Experiments', path: '/experiments' },
-    ],
+    items: [], // Dead links removed - routes not implemented
+    disabled: true,
   },
 ];
 
@@ -78,7 +77,11 @@ export default function Sidebar() {
       {/* ── Table of Contents ──────────────────────────────────────────── */}
       <div className="flex-1 overflow-y-auto py-6 no-scrollbar">
         <nav className="flex flex-col space-y-8 px-5">
-          {chapters.map((chapter) => (
+          {chapters.map((chapter) => {
+            // Skip disabled chapters (no valid routes implemented)
+            if (chapter.disabled) return null;
+            
+            return (
             <div key={chapter.title}>
               {/* Chapter Header — Playfair Display with gold rule */}
               <h3 className="font-display text-[12px] font-normal text-ink tracking-wide mb-1">
@@ -123,7 +126,8 @@ export default function Sidebar() {
                 })}
               </ul>
             </div>
-          ))}
+            );
+          })}
         </nav>
       </div>
 

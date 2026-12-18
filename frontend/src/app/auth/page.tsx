@@ -38,8 +38,8 @@ function AuthContent() {
       
       router.push(redirectTo)
       router.refresh()
-    } catch (err: any) {
-      setError(err.message || 'An error occurred during authentication')
+    } catch (err: unknown) {
+      setError((err as Error).message || 'An error occurred during authentication')
     } finally {
       setLoading(false)
     }

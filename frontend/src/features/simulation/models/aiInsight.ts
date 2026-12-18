@@ -1,9 +1,9 @@
-import type { ModelType } from '../types';
+import type { ModelType, ModelResult } from '../types';
 import { getRandomInsight } from './insightData';
 
 export interface AIInsightRequest {
   model_type: ModelType | string;
-  model_results: any;
+  model_results?: ModelResult;
   user_notes?: string | null;
 }
 

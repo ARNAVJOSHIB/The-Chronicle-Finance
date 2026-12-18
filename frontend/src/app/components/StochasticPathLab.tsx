@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 
-export default function StochasticPathLab({ results, timeHorizon }: { results: any, timeHorizon: number }) {
+export default function StochasticPathLab({ results }: { results: any }) {
   if (!results || !results.paths) return null;
 
   const allPaths = results.paths as number[][];

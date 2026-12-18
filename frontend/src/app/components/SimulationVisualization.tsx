@@ -200,7 +200,6 @@ export default function SimulationVisualization() {
   const monthlyValues = useMemo(() => buildMonthlyValues(results, totalMonths), [results, totalMonths]);
 
   const nodes: NodeData[] = useMemo(() => {
-    const maxV = Math.max(...monthlyValues, 1);
     return Array.from({ length: totalMonths }, (_, i) => {
       const col = i % COLS;
       const row = Math.floor(i / COLS);
@@ -263,7 +262,7 @@ export default function SimulationVisualization() {
 
       {(results.modelType === 'monte-carlo' || results.modelType === 'geometric-brownian-motion') ? (
         <>
-          <StochasticPathLab results={results} timeHorizon={timeHorizon} />
+          <StochasticPathLab results={results} />
           <ProbabilityDistribution results={results} />
         </>
       ) : results.modelType === 'portfolio-optimization' ? (

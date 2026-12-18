@@ -1,11 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  // Build validation enabled - fixes ESLint warnings and TS errors during build
+  // Previously had ignoreBuildErrors: true which masked 78 lint problems and stale TS cache
 };
 
 export default nextConfig;

@@ -70,7 +70,6 @@ export function percentileAxis1(
 
 export function percentilesAxis1(matrix: number[][], percentiles: number[]): number[][] {
   const rows = matrix.length;
-  const cols = matrix[0].length;
   const result: number[][] = Array.from({ length: percentiles.length }, () => new Array(rows));
   
   for (let i = 0; i < rows; i++) {

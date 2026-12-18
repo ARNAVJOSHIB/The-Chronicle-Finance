@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useAuth } from '@/app/context/AuthContext'
 import { simulationStore } from '@/features/simulation/persistence/simulationStore'
 import type { SavedSimulation } from '@/features/simulation/types'
-import Link from 'next/link'
 
 export default function ArchivePage() {
   const { user } = useAuth()
@@ -12,20 +12,30 @@ export default function ArchivePage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (user) {
-      const fetchSims = async () => {
-        try {
-          const data = await simulationStore.getUserSimulations(user.id)
+    let isCancelled = false;
+    
+    const fetchSims = async () => {
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+      try {
+        const data = await simulationStore.getUserSimulations(user.id)
+        if (!isCancelled) {
           setSimulations(data)
-        } catch (err) {
-          console.error(err)
-        } finally {
+        }
+      } catch (err) {
+        console.error(err)
+      } finally {
+        if (!isCancelled) {
           setLoading(false)
         }
       }
-      fetchSims()
-    } else {
-      setLoading(false)
+    }
+    fetchSims()
+    
+    return () => {
+      isCancelled = true;
     }
   }, [user])
 

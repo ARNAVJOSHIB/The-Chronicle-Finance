@@ -25,8 +25,8 @@ export default function AIInsightPanel() {
         user_notes: results.notes || undefined,
       });
       setInsight(data.insight);
-    } catch (err: any) {
-      setError(err.message ?? 'Failed to get AI insight.');
+    } catch (err: unknown) {
+      setError((err as Error).message ?? 'Failed to get AI insight.');
     } finally {
       setLoading(false);
     }
@@ -66,7 +66,7 @@ export default function AIInsightPanel() {
                 exit={{ opacity: 0 }}
                 className="text-sm font-label italic text-ink/60 text-center py-8"
               >
-                Click "Generate Analysis" to receive a professional editorial analysis of your simulation results.
+                Click &#34;Generate Analysis&#34; to receive a professional editorial analysis of your simulation results.
               </motion.p>
             )}
 
@@ -102,7 +102,7 @@ export default function AIInsightPanel() {
                 exit={{ opacity: 0 }}
                 className="text-sm font-label italic font-bold text-red-700 bg-red-50 p-4 border border-red-900"
               >
-                Correction required: {error}
+                An error occurred: {error}
               </motion.p>
             )}
 

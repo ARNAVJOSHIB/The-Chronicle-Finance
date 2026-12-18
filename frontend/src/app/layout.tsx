@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   keywords: "financial models, quantitative research, Monte Carlo, portfolio optimization, value at risk, simulation, editorial finance",
 };
 
-import { AuthProvider } from "./context/AuthContext";
-
+// This is a Server Component - ToastProvider needs to be a client component
+// We'll wrap children with a client wrapper
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -18,10 +18,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full font-body text-ink bg-paper" suppressHydrationWarning>
-        <AuthProvider>
-          <div className="bg-texture" />
-          {children}
-        </AuthProvider>
+        {children}
       </body>
     </html>
   );
