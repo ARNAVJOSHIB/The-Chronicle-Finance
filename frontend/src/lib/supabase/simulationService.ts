@@ -4,7 +4,10 @@
  * Maintains the same API contract as the original localStorage simulationStore
  */
 
-import type { SavedSimulation, ModelType } from '../../features/simulation/types'
+import type { SavedSimulation, ModelType, CompoundInterestData, DCFData, MonteCarloData, GBMData, PortfolioOptData, VaRData, CorrelationData, VolatilityData } from '../../features/simulation/types'
+
+type SimulationParameters = CompoundInterestData | DCFData | MonteCarloData | GBMData | PortfolioOptData | VaRData | CorrelationData | VolatilityData;
+type SimulationResults = Record<string, unknown>;
 import { createClient } from './client'
 
 const TABLE_NAME = 'simulations'
@@ -58,8 +61,8 @@ const localStorageStore = {
 
   async saveSimulation(data: {
     model_type: ModelType
-    parameters: any
-    results: any
+    parameters: SimulationParameters
+    results: SimulationResults
     user_id?: string | null
     notes?: string | null
   }): Promise<SavedSimulation> {
@@ -117,15 +120,15 @@ const localStorageStore = {
 /**
  * Convert database record to SavedSimulation type
  */
-function mapToSimulation(record: any): SavedSimulation {
+function mapToSimulation(record: Record<string, unknown>): SavedSimulation {
   return {
-    id: record.id,
-    user_id: record.user_id,
-    model_type: record.model_type,
-    parameters: record.parameters,
-    results: record.results,
-    notes: record.notes,
-    created_at: record.created_at
+    id: record.id as string | number,
+    user_id: record.user_id as string | null | undefined,
+    model_type: record.model_type as ModelType,
+    parameters: record.parameters as SavedSimulation['parameters'],
+    results: record.results as SavedSimulation['results'],
+    notes: record.notes as string | null | undefined,
+    created_at: record.created_at as string
   }
 }
 
@@ -134,8 +137,8 @@ function mapToSimulation(record: any): SavedSimulation {
  */
 function mapFromSimulation(data: {
   model_type: ModelType
-  parameters: any
-  results: any
+  parameters: SimulationParameters
+  results: SimulationResults
   user_id?: string | null
   notes?: string | null
   model_version?: string
@@ -143,8 +146,8 @@ function mapFromSimulation(data: {
   random_seed?: number
   dataset_version_id?: string
   execution_time_ms?: number
-}): any {
-  const result: any = {
+}): Record<string, unknown> {
+  const result: Record<string, unknown> = {
     model_type: data.model_type,
     parameters: data.parameters,
     results: data.results,
@@ -194,8 +197,8 @@ export const simulationStore = {
    */
   async saveSimulation(data: {
     model_type: ModelType
-    parameters: any
-    results: any
+    parameters: SimulationParameters
+    results: SimulationResults
     user_id?: string | null
     notes?: string | null
   }): Promise<SavedSimulation> {

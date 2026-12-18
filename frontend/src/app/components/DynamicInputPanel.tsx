@@ -7,6 +7,32 @@ import { runModel } from '@/features/simulation/engine';
 import type { CompoundInterestData, DCFData, MonteCarloData, GBMData, SavedSimulation } from '@/features/simulation/types';
 import { useSimulation } from '../context/SimulationContext';
 
+// ── Input Field Component (defined outside render to satisfy React hooks rules) ──
+const InputField = ({
+  label,
+  value,
+  onChange,
+  hint,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  hint?: string;
+}) => (
+  <div className="flex flex-col gap-1 mb-2">
+    <label className="text-[10px] font-bold  tracking-[0.1em] font-label text-ink">
+      {label}
+    </label>
+    <input
+      type="number"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full px-2 py-1.5 text-sm font-label text-ink outline-none bg-transparent border-b border-ink/30 transition-all duration-300 focus:border-gold focus:bg-gold/5"
+    />
+    {hint && <span className="text-[10px] text-ink/60 font-label italic">{hint}</span>}
+  </div>
+);
+
 function DynamicInputContent() {
   const { selectedModel, timeHorizon, setTimeHorizon, setResults, isLoading, setIsLoading, setHasRun } = useSimulation();
   const [error, setError] = useState<string | null>(null);
@@ -120,10 +146,10 @@ function DynamicInputContent() {
         let th: number = 5;
         const periods = p.years ?? p.timeHorizonYears ?? p.timeHorizonDays ?? p.timeSteps;
         if (periods !== undefined) {
-          th = typeof periods === 'object' && periods !== null 
-            ? 5 
-            : (periods as unknown as number);
-          if (p.timeHorizonDays || p.timeSteps) {
+          th = typeof periods === 'object' || periods === null
+            ? 5
+            : Number(periods);
+          if (p.timeHorizonDays !== undefined || p.timeSteps !== undefined) {
             th = th / 252;
           }
         }
@@ -269,31 +295,6 @@ function DynamicInputContent() {
       setIsLoading(false);
     }
   };
-
-  const InputField = ({
-    label,
-    value,
-    onChange,
-    hint,
-  }: {
-    label: string;
-    value: string;
-    onChange: (v: string) => void;
-    hint?: string;
-  }) => (
-    <div className="flex flex-col gap-1 mb-2">
-      <label className="text-[10px] font-bold  tracking-[0.1em] font-label text-ink">
-        {label}
-      </label>
-      <input
-        type="number"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full px-2 py-1.5 text-sm font-label text-ink outline-none bg-transparent border-b border-ink/30 transition-all duration-300 focus:border-gold focus:bg-gold/5"
-      />
-      {hint && <span className="text-[10px] text-ink/60 font-label italic">{hint}</span>}
-    </div>
-  );
 
   const modelLabel =
     selectedModel === 'compound-interest' ? 'Compound Interest'

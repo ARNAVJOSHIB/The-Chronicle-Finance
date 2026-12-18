@@ -9,14 +9,9 @@
 
 import type { 
   ModelType, 
-  CompoundInterestData,
-  DCFData,
-  MonteCarloData,
-  GBMData,
-  PortfolioOptData,
-  VaRData,
-  CorrelationData,
-  VolatilityData
+  SimulationParameters,
+  SimulationResultBase,
+  ValidationError
 } from '../types';
 
 // ── Schema Validation Types ──────────────────────────────────────────────────────

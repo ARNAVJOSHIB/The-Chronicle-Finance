@@ -145,6 +145,18 @@ export interface VolatilityData {
   seed?: number;
 }
 
+// ── Union Types for Parameters and Results ────────────────────────────────────────────────
+
+export type SimulationParameters = 
+  | CompoundInterestData 
+  | DCFData 
+  | MonteCarloData 
+  | GBMData
+  | PortfolioOptData
+  | VaRData
+  | CorrelationData
+  | VolatilityData;
+
 // ── Output Result Interfaces ────────────────────────────────────────────────────────
 
 export interface CompoundInterestResult extends SimulationResultBase {
