@@ -101,7 +101,17 @@ class CalculationRegistry {
   getCategory(category: InsightCategory): QuantitativeInsight[] {
     return this.registry.get(category) || [];
   }
+
+  clear(): void {
+    this.registry.clear();
+  }
+
+  createCalculationId(seed: string): string {
+    return `${seed}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  }
 }
+
+const registry = new CalculationRegistry();
 
 // ── Model Analysis Functions ───────────────────────────────────────────────────
 
@@ -111,24 +121,25 @@ export function analyzeCompoundInterest(
 ): QuantitativeInsight[] {
   const insights: QuantitativeInsight[] = [];
   const { parameters, model_type, calculation_id_seed, baseline } = context;
-  const years = parameters.years;
+  const years = Number(parameters.years) || 1;
   
-  // Calculate CAGR
-  const initialPrincipal = parameters.principal;
-  const finalAmount = result.final_amount ?? initialPrincipal;
+  // Calculate CAGR - properly type the values
+  const initialPrincipal = Number(parameters.principal) || 0;
+  const finalAmount = Number(result.final_amount) ?? initialPrincipal;
   const cagr = finalAmount > 0 && initialPrincipal > 0 ? Math.pow(finalAmount / initialPrincipal, 1 / years) - 1 : 0;
   const cagrPercent = cagr * 100;
   
   // Detect compounding benefit
-  const flatRate = parameters.annualRate / 100;
-  const noCompoundAmount = initialPrincipal * (1 + years * (parameters.monthlyContribution ?? 0) * 12);
+  const flatRate = (Number(parameters.annualRate) || 0) / 100;
+  const monthlyContribution = Number(parameters.monthlyContribution) || 0;
+  const noCompoundAmount = initialPrincipal * (1 + years * monthlyContribution * 12);
   const compoundingBenefit = finalAmount - noCompoundAmount;
   
   // Yearly growth comparison
   const futureValues = result.future_values ?? {};
   const yearlyGrowth: number[] = [];
-  for (const [year, amount] of Object.entries(futureValues)) {
-    yearlyGrowth.push(amount);
+  for (const [, amount] of Object.entries(futureValues)) {
+    yearlyGrowth.push(Number(amount) || 0);
   }
   
   const growthAcceleration = detectGrowthAcceleration(yearlyGrowth);
@@ -138,12 +149,12 @@ export function analyzeCompoundInterest(
   let deltaCompoundingBenefit: string | null = null;
   if (baseline) {
     const baselineResult = baseline.results as CompoundInterestResult;
-    const baselinePrincipal = baseline.parameters?.principal ?? initialPrincipal;
-    const baselineFinalAmount = baselineResult.final_amount ?? baselinePrincipal;
+    const baselinePrincipal = Number(baseline.parameters?.principal) ?? initialPrincipal;
+    const baselineFinalAmount = Number(baselineResult.final_amount) ?? baselinePrincipal;
     const baselineCAGR = baselineFinalAmount > 0 && baselinePrincipal > 0 
       ? (Math.pow(baselineFinalAmount / baselinePrincipal, 1 / years) - 1) * 100 
       : 0;
-    const baselineMonthlyContribution = baseline.parameters?.monthlyContribution ?? 0;
+    const baselineMonthlyContribution = Number(baseline.parameters?.monthlyContribution) ?? 0;
     const baselineCompoundingBenefit = baselineFinalAmount - 
       baselinePrincipal * (1 + years * baselineMonthlyContribution * 12);
     
@@ -180,6 +191,9 @@ export function analyzeCompoundInterest(
       ? 'accelerating_growth' 
       : 'safe_zone',
     data_sources: ['CompoundInterestResult.future_values', 'parameters.principal', 'parameters.annualRate'],
+    calculation_id: registry.createCalculationId(calculation_id_seed),
+    boundaries_ok: true,
+    uncertainty_level: 'low'
   });
   
   return insights;
@@ -241,22 +255,22 @@ export function generateDeterministicInsights(
   
   switch (modelType) {
     case 'compound-interest':
-      insightsExecutor = analyzeCompoundInterest;
+      insightsExecutor = (r, c) => analyzeCompoundInterest(r as CompoundInterestResult, c);
       break;
     case 'monte-carlo':
-      insightsExecutor = analyzeMonteCarlo;
+      insightsExecutor = (r, c) => analyzeMonteCarlo(r as MonteCarloResult, c);
       break;
     case 'geometric-brownian-motion':
-      insightsExecutor = analyzeGBM;
+      insightsExecutor = (r, c) => analyzeGBM(r as GBMResult, c);
       break;
     case 'value-at-risk':
-      insightsExecutor = analyzeVaR;
+      insightsExecutor = (r, c) => analyzeVaR(r as VaRResult, c);
       break;
     case 'portfolio-optimization':
-      insightsExecutor = analyzePortfolioOpt;
+      insightsExecutor = (r, c) => analyzePortfolioOpt(r as PortfolioOptResult, c);
       break;
     case 'discounted-cash-flow':
-      insightsExecutor = analyzeDCF;
+      insightsExecutor = (r, c) => analyzeDCF(r as DCFResult, c);
       break;
     default:
       console.warn(`No deterministic insight generator for model type: ${modelType}`);

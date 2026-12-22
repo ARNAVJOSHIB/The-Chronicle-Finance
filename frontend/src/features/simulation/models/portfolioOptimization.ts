@@ -1,5 +1,5 @@
 import type { PortfolioOptData, PortfolioOptResult } from '../types';
-import { uniformRange, gaussian, createSeededRNG } from '../../../lib/prng';
+import { uniform, uniformRange, gaussian, createSeededRNG } from '../../../lib/prng';
 import { linspace, quadForm } from '../../../lib/stats';
 
 /**
@@ -142,14 +142,13 @@ export function runPortfolioOptimization(req: PortfolioOptData): PortfolioOptRes
   const sharpe_arr: number[] = new Array(num_ports);
   const all_weights: number[][] = [];
 
+  // Long-only constraint: use Dirichlet(alpha=1) for uniform simplex sampling
+  // This ensures all weights >= 0 and sum to 1
   for (let i = 0; i < num_ports; i++) {
-    // Generate random weights using seeded RNG, then normalize
-    const w = Array.from({ length: n }, () => gaussian(rng));
+    // Generate n independent Exponential(1) variates via -ln(U)
+    const w = Array.from({ length: n }, () => -Math.log(uniform(rng)));
     const sumW = w.reduce((a, b) => a + b, 0);
-    const weights = w.map(v => {
-      // If sum is zero or negative, use uniform
-      return sumW !== 0 ? v / sumW : 1 / n;
-    });
+    const weights = w.map(v => v / sumW); // All positive, sum to 1
     all_weights.push(weights);
 
     // Portfolio expected return
