@@ -1,8 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import type { VaRResult } from '@/features/simulation/types';
 
-export default function VaRViz({ results }: { results: any }) {
+export default function VaRViz({ results }: { results: VaRResult }) {
   if (!results || !results.simulated_losses) return null;
 
   const losses = results.simulated_losses as number[];

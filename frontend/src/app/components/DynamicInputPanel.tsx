@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { simulationStore } from '@/features/simulation/persistence/simulationStore';
 import { runModel } from '@/features/simulation/engine';
-import type { CompoundInterestData, DCFData, MonteCarloData, GBMData, SavedSimulation } from '@/features/simulation/types';
+import type { CompoundInterestData, DCFData, MonteCarloData, GBMData, SavedSimulation, ModelResult } from '@/features/simulation/types';
 import { useSimulation } from '../context/SimulationContext';
 
 // ── Input Field Component (defined outside render to satisfy React hooks rules) ──
@@ -155,7 +155,7 @@ function DynamicInputContent() {
         }
         setTimeHorizon(th);
         
-        setResults({ ...sim.results, modelType: sim.model_type, id: sim.id });
+        setResults(sim.results as ModelResult | null);
         setHasRun(true);
       }).catch(err => {
         console.error("Failed to load shared simulation:", err);

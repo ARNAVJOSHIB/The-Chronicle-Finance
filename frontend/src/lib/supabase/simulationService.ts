@@ -138,7 +138,7 @@ function mapToSimulation(record: Record<string, unknown>): SavedSimulation {
 function mapFromSimulation(data: {
   model_type: ModelType
   parameters: SimulationParameters
-  results: SimulationResults
+  results: Record<string, unknown>
   user_id?: string | null
   notes?: string | null
   model_version?: string

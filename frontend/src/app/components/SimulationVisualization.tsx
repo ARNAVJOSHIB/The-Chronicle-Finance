@@ -18,7 +18,8 @@ import type {
   VaRResult,
   CorrelationResult,
   VolatilityResult,
-  ModelType
+  ModelType,
+  ModelResult
 } from '@/features/simulation/types';
 
 // ── Type definitions ──────────────────────────────────────────────────────────────
@@ -33,7 +34,32 @@ type SimulationResult =
   | VolatilityResult;
 
 // Add timeHorizon to all result types for visualization
-type ResultsWithHorizon = SimulationResult & { timeHorizon?: number; model_type: ModelType };
+type ResultsWithHorizon = (SimulationResult & { timeHorizon?: number }) | { timeHorizon: number; model_type: ModelType } & Record<string, unknown>;
+
+// Type guards for narrowing
+function isMonteCarlo(r: ModelResult): r is MonteCarloResult {
+  return r.model_type === 'monte-carlo';
+}
+
+function isGBM(r: ModelResult): r is GBMResult {
+  return r.model_type === 'geometric-brownian-motion';
+}
+
+function isPortfolioOpt(r: ModelResult): r is PortfolioOptResult {
+  return r.model_type === 'portfolio-optimization';
+}
+
+function isVaR(r: ModelResult): r is VaRResult {
+  return r.model_type === 'value-at-risk';
+}
+
+function isCorrelation(r: ModelResult): r is CorrelationResult {
+  return r.model_type === 'correlation-matrix';
+}
+
+function isVolatility(r: ModelResult): r is VolatilityResult {
+  return r.model_type === 'volatility-lab';
+}
 
 interface NodeData {
   idx: number;
@@ -308,26 +334,27 @@ export default function SimulationVisualization() {
     );
   }
 
-  const resultsWithHorizon: ResultsWithHorizon = { ...results, timeHorizon };
+  // Since hasRun is true, results is not null
+  const resultsWithHorizon = { ...results!, timeHorizon };
 
   return (
     <div className="max-w-5xl mx-auto w-full px-4 mb-12">
       <ResultsSummary results={resultsWithHorizon} />
 
-      {(results.model_type === 'monte-carlo' || results.model_type === 'geometric-brownian-motion') ? (
+      {(isMonteCarlo(results!) || isGBM(results!)) ? (
         <>
-          <StochasticPathLab results={results} />
-          <ProbabilityDistribution results={results} />
+          <StochasticPathLab results={results!} />
+          <ProbabilityDistribution results={results!} />
         </>
-      ) : results.model_type === 'portfolio-optimization' ? (
-        <PortfolioOptimizationViz results={results} />
-      ) : results.model_type === 'value-at-risk' ? (
-        <VaRViz results={results} />
-      ) : results.model_type === 'correlation-matrix' ? (
-        <CorrelationMatrixViz results={results} />
-      ) : results.model_type === 'volatility-lab' ? (
-        <VolatilityLabViz results={results} />
-      ) : (
+      ) : isPortfolioOpt(results!) ? (
+        <PortfolioOptimizationViz results={results!} />
+      ) : isVaR(results!) ? (
+        <VaRViz results={results!} />
+      ) : isCorrelation(results!) ? (
+        <CorrelationMatrixViz results={results!} />
+      ) : isVolatility(results!) ? (
+        <VolatilityLabViz results={results!} />
+      ) : results ? (
         <>
           {/* Network header */}
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mb-4 px-1 flex items-center justify-between border-b border-rule-strong pb-2">
@@ -371,7 +398,7 @@ export default function SimulationVisualization() {
             </svg>
           </motion.div>
         </>
-      )}
+      ) : null}
 
       {/* Tooltip portal */}
       <AnimatePresence>

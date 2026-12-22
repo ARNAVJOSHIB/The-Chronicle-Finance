@@ -3,11 +3,20 @@
 import { useSimulation } from '../context/SimulationContext';
 import ObservationFeed from './ObservationFeed';
 import ResearchNotes from './ResearchNotes';
+import type { ModelResult } from '@/features/simulation/types';
 
 export default function AnalyticsPanel() {
-  const { results, hasRun, timeHorizon, selectedModel } = useSimulation();
+  const { results, hasRun, timeHorizon, selectedModel } = useSimulation() as {
+    results: ModelResult | null;
+    hasRun: boolean;
+    timeHorizon: number;
+    selectedModel: string;
+  };
 
-  const simId = results?.id ? `SIM-${results.id.toString().padStart(4, '0')}` : 'PENDING';
+  // Safely extract id with proper type guard
+  const simId = results?.id != null 
+    ? `SIM-${String(results.id).padStart(4, '0')}` 
+    : 'PENDING';
 
   return (
     <aside className="w-[22rem] flex-shrink-0 border-l border-rule h-full flex flex-col bg-paper relative z-10">
@@ -26,11 +35,11 @@ export default function AnalyticsPanel() {
               <span className="text-gold mr-2">§</span>Active Framework
             </h3>
             <div className="flex items-center gap-3">
-              {hasRun && results?.id && (
+              {results?.id !== undefined && (
                 <button
                   onClick={() => {
                     const url = new URL(window.location.href);
-                    url.searchParams.set('sim_id', results.id);
+                    url.searchParams.set('sim_id', String(results.id));
                     navigator.clipboard.writeText(url.toString());
                     alert('Research URL copied to clipboard.');
                   }}
@@ -63,8 +72,8 @@ export default function AnalyticsPanel() {
         </div>
 
         {/* ── Observations ─────────────────────────────────────────────── */}
-        {hasRun && (
-          <ObservationFeed results={results} selectedModel={selectedModel} />
+        {hasRun && results && (
+          <ObservationFeed results={results as { paths?: number[][]; mean_path?: number[]; assets?: string[] } | null} selectedModel={selectedModel} />
         )}
 
         {/* ── Annotations ──────────────────────────────────────────────── */}

@@ -17,7 +17,7 @@ interface ObservationItem {
   offset: number;
 }
 
-export default function ObservationFeed({ results, selectedModel }: { results: { paths?: number[][]; mean_path?: number[]; assets?: string[] }, selectedModel: string }) {
+export default function ObservationFeed({ results, selectedModel }: { results: { paths?: number[][]; mean_path?: number[]; assets?: string[] } | null, selectedModel: string }) {
   const observations = useMemo((): ObservationItem[] => {
     if (!results) return [];
 

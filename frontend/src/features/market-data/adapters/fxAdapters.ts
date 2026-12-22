@@ -4,8 +4,6 @@
  */
 
 import {
-  FinancialDataPoint,
-  OHLCData,
   TimeSeriesPoint,
   DataRequest,
   DataResponse,

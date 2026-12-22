@@ -1,8 +1,18 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import type { MonteCarloResult, GBMResult } from '@/features/simulation/types';
 
-export default function StochasticPathLab({ results }: { results: any }) {
+type StochasticResults = (MonteCarloResult | GBMResult) & {
+  paths: number[][];
+  upper_band?: number[];
+  lower_band?: number[];
+  upper_band_68?: number[];
+  lower_band_68?: number[];
+  mean_path?: number[];
+};
+
+export default function StochasticPathLab({ results }: { results: StochasticResults }) {
   if (!results || !results.paths) return null;
 
   const allPaths = results.paths as number[][];

@@ -1,8 +1,9 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import type { VolatilityResult } from '@/features/simulation/types';
 
-export default function VolatilityLabViz({ results }: { results: any }) {
+export default function VolatilityLabViz({ results }: { results: VolatilityResult }) {
   if (!results || !results.realized_volatility) return null;
 
   const vols = results.realized_volatility as number[];

@@ -622,7 +622,8 @@ export function extractParameters(userQuery: string): ParameterExtraction {
   // Step 1: Identify model type
   let identifiedModelType: ModelType | null = null;
   let matchConfidence = 0;
-  let matchSources: string[] = [];
+  const matchSources: string[] = [];
+
   
   for (const rule of modelIdentificationPatterns) {
     for (const pattern of rule.patterns) {

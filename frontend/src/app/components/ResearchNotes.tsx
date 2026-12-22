@@ -10,8 +10,9 @@ export default function ResearchNotes() {
   const { results, setResults } = useSimulation();
 
   useEffect(() => {
-    if (results?.notes) {
-      const lines = results.notes.split('\n');
+    const notes = results?.notes as string | undefined;
+    if (notes) {
+      const lines = notes.split('\n');
       const parsed = lines.map((line: string) => {
         const match = line.match(/^\[(.*?)\] (.*)$/);
         if (match) {
@@ -19,7 +20,12 @@ export default function ResearchNotes() {
         }
         return { date: '', content: line };
       });
-      setSavedNotes(parsed);
+      setSavedNotes(previous => {
+        if (JSON.stringify(previous) !== JSON.stringify(parsed)) {
+          return parsed;
+        }
+        return previous;
+      });
     } else {
       setSavedNotes([]);
     }
@@ -34,7 +40,7 @@ export default function ResearchNotes() {
     const allNotesText = newNotes.map(n => `[${n.date}] ${n.content}`).join('\n');
 
     try {
-      await simulationStore.saveNotes(results.id, allNotesText);
+      await simulationStore.saveNotes(results.id as string | number, allNotesText);
       setResults({ ...results, notes: allNotesText });
     } catch (err) {
       console.error("Failed to save notes to backend:", err);

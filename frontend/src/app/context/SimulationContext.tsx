@@ -1,14 +1,15 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
+import type { ModelResult } from '@/features/simulation/types';
 
 interface SimulationContextType {
   selectedModel: string;
   setSelectedModel: (model: string) => void;
   timeHorizon: number;
   setTimeHorizon: (years: number) => void;
-  results: any;
-  setResults: (results: any) => void;
+  results: ModelResult | null;
+  setResults: (results: ModelResult | null) => void;
   hasRun: boolean;
   setHasRun: (run: boolean) => void;
   isLoading: boolean;
@@ -20,7 +21,7 @@ const SimulationContext = createContext<SimulationContextType | undefined>(undef
 export function SimulationProvider({ children }: { children: ReactNode }) {
   const [selectedModel, setSelectedModel] = useState<string>('compound-interest');
   const [timeHorizon, setTimeHorizon] = useState<number>(5);
-  const [results, setResults] = useState<any>(null);
+  const [results, setResults] = useState<ModelResult | null>(null);
   const [hasRun, setHasRun] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 

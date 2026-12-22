@@ -20,9 +20,9 @@ export default function AIInsightPanel() {
 
     try {
       const data = await generateAIInsight({
-        model_type: results.modelType ?? 'financial',
+        model_type: results.model_type ?? 'financial',
         model_results: results,
-        user_notes: results.notes || undefined,
+        user_notes: (results as Record<string, unknown>).notes as string | undefined,
       });
       setInsight(data.insight);
     } catch (err: unknown) {
