@@ -1,159 +1,39 @@
-# GitHub Actions CI/CD Pipeline
-# Runs on push to main branches and on pull requests
-
-name: CI Pipeline
+name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
-
-env:
-  NODE_VERSION: '20'
+    branches: [main]
 
 jobs:
-  setup:
+  validate:
     runs-on: ubuntu-latest
-    outputs:
-      node-version: ${{ steps.node.outputs.version }}
+    defaults:
+      run:
+        working-directory: ./frontend
     steps:
-      - uses: actions/checkout@v4
-      - id: node
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: '22.x'
           cache: 'npm'
-          cache-dependency-path: package-lock.json
+          cache-dependency-path: ./frontend/package-lock.json
 
-  install:
-    needs: setup
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ needs.setup.outputs.node-version }}
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-      - run: npm ci
-      - name: Cache build artifacts
-        uses: actions/cache@v4
-        with:
-          path: .next
-          key: ${{ runner.os }}-next-build-${{ hashFiles('**/tsconfig.json') }}
-          restore-keys: |
-            ${{ runner.os }}-next-build-
+      - name: Install dependencies
+        run: npm ci
 
-  lint:
-    needs: install
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ needs.setup.outputs.node-version }}
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-      - run: npm run lint
-      - name: Upload ESLint results
-        uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: eslint-results
-          path: eslint-report.txt
+      - name: Run ESLint
+        run: npm run lint
 
-  typecheck:
-    needs: install
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ needs.setup.outputs.node-version }}
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-      - run: npx tsc --noEmit
-      - name: Upload TypeScript errors
-        uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: ts-errors
-          path: ts-error-report.txt
+      - name: TypeScript type check
+        run: npx tsc --noEmit
 
-  test:
-    needs: install
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ needs.setup.outputs.node-version }}
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-      - run: npm run test
-      - name: Upload coverage
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: coverage-report
-          path: coverage/
+      - name: Run tests
+        run: npm run test
 
-  build:
-    needs: [typecheck, test]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ needs.setup.outputs.node-version }}
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-      - run: npm ci
-      - run: npm run build
-      - name: Upload build output
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-output
-          path: .next/
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-    environment:
-      name: production
-      url: https://thechronicle.finance
-    steps:
-      - name: Download build output
-        uses: actions/download-artifact@v4
-        with:
-          name: build-output
-          path: .next/
-      - name: Deploy to Vercel
-        uses: amondnet/vercel-action@v25
-        with:
-          vercel-token: ${{ secrets.VERCEL_TOKEN }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          working-directory: ./frontend
-          prod: true
-
-  # Optional: Deploy preview for PRs
-  preview:
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    environment: preview
-    steps:
-      - name: Deploy preview to Vercel
-        uses: amondnet/vercel-action@v25
-        with:
-          vercel-token: ${{ secrets.VERCEL_TOKEN }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          working-directory: ./frontend
-          prod: false
-          pr-number: ${{ github.event.pull_request.number }}
+      - name: Build production
+        run: npm run build
